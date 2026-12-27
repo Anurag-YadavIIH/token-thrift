@@ -1,0 +1,86 @@
+# The setup for my Medical Research Agent. Prices are US dollars per million tokens, read on 27 December 2026:
+#   https://developers.openai.com/api/docs/pricing
+#   https://console.groq.com/docs/models
+# Check them before you rely on the report, because they change.
+
+project = "medical-research-agent"
+baseline = "sol"            # what you would use for everything without this tool
+
+[budget]                    # calls that could go over a limit are not made
+usd_per_day = 0.50
+usd_per_month = 5.00
+
+# My fine-tuned Qwen3-1.7B. Free, runs on the laptop.
+[models.pico-local]
+provider = "ollama"
+base_url = "http://127.0.0.1:11434"
+model = "pico-extract"
+input = 0
+output = 0
+max_output = 1024
+unload_every = 10           # needed with 8 GB of RAM
+params = { think = false, options = { temperature = 0, top_k = 1, repeat_penalty = 1.0, seed = 0, num_ctx = 4096 } }
+
+[models.luna]
+provider = "openai"
+base_url = "https://api.openai.com/v1"
+key_env = "OPENAI_API_KEY"
+model = "gpt-6-luna"
+input = 0.10
+cached = 0.01
+cache_write = 0.125
+output = 0.50
+drop = ["temperature"]
+params = { reasoning_effort = "low" }
+tool_params = { reasoning_effort = "none" }   # OpenAI allows tools in this API only without reasoning
+
+[models.sol]
+provider = "openai"
+base_url = "https://api.openai.com/v1"
+key_env = "OPENAI_API_KEY"
+model = "gpt-6.2-sol"
+input = 2.00
+cached = 0.10
+cache_write = 2.50
+output = 10.00
+max_output = 8000
+drop = ["temperature"]
+params = { reasoning_effort = "low" }
+tool_params = { reasoning_effort = "none" }   # OpenAI allows tools in this API only without reasoning
+
+[models.groq-120b]
+provider = "openai"         # Groq uses the same format
+base_url = "https://api.groq.com/openai/v1"
+key_env = "GROQ_API_KEY"
+model = "openai/gpt-oss-120b"
+input = 0.33
+cached = 0.17
+output = 0.71
+params = { reasoning_effort = "low" }
+
+# Population, intervention, control, outcomes and size from an abstract, for large collections. The local model
+# needs the exact prompt it was trained on, so nothing is trimmed. In the agent itself `small` is cheaper for this
+# step: the local model gives no main findings, and later steps then read the whole abstracts (docs/results.md).
+[routes.extract]
+steps = ["pico-local", "luna"]
+cache = true
+checks = [
+    { type = "json" },
+    { type = "filled", fields = ["population", "intervention", "outcomes"] },
+    { type = "quoted", fields = ["population", "intervention", "control", "outcomes"] },
+    { type = "mentioned", field = "control", words = ["placebo", "usual care", "standard care", "no treatment", "untreated", "no intervention", "sham", "waiting list", "wait-list", "control group", "controls"] },
+]
+
+# Short, structured jobs in the agent: search terms, extraction, appraisal, comparison.
+[routes.small]
+steps = ["luna", "groq-120b"]
+trim = ["whitespace", "json", "repeats"]
+cache = true
+checks = [{ type = "json" }]
+
+# The text people read. A blank section is caught here and written again.
+[routes.report]
+steps = ["sol", "sol"]
+trim = ["whitespace", "json", "repeats"]
+cache = true
+checks = [{ type = "filled", fields = ["evidence_summary", "clinical_implications", "limitations", "future_directions"] }]

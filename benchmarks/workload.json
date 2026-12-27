@@ -1,0 +1,18 @@
+{
+  "about": "Tokens of one real report of my Medical Research Agent (4 studies, 27 December 2026), estimated from the length of the prompts and answers at 4.4 characters per token. No text is kept here. Hidden reasoning tokens are not included. The answer of the search step was not saved, so its 120 tokens are a guess.",
+  "studies": 4,
+  "hosted_extraction": {
+    "search": { "calls": 1, "input": 323, "output": 120 },
+    "extract": { "calls": 4, "input": 3621, "output": 1091 },
+    "appraise": { "calls": 4, "input": 2373, "output": 641 },
+    "compare": { "calls": 1, "input": 758, "output": 427 },
+    "report": { "calls": 1, "input": 927, "output": 934 }
+  },
+  "local_extraction": {
+    "search": { "calls": 1, "input": 323, "output": 120 },
+    "extract": { "calls": 4, "input": 2500, "output": 812 },
+    "appraise": { "calls": 4, "input": 2373, "output": 641 },
+    "compare": { "calls": 1, "input": 2171, "output": 427 },
+    "report": { "calls": 1, "input": 2394, "output": 934 }
+  }
+}
