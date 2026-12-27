@@ -1,9 +1,10 @@
-"""Send one request to one model. Nothing is retried here; the route decides what happens next."""
+"""Send one request to one model. Only a rate limit is waited out here; the route decides everything else."""
 
 from __future__ import annotations
 
 import contextlib
 import os
+import time
 from typing import Any
 
 import httpx
@@ -28,12 +29,27 @@ def answer_text(message: dict[str, Any]) -> str:
     return ""
 
 
+MAX_WAITS = 5
+
+
+def _wait_time(r: httpx.Response) -> float:
+    try:
+        return float(r.headers.get("retry-after", "")) + 1
+    except ValueError:
+        return 20.0
+
+
 def _post(
     client: httpx.Client, model: Model, path: str, body: dict, headers: dict[str, str]
 ) -> dict[str, Any]:
     url = model.base_url.rstrip("/") + path
     try:
         r = client.post(url, json=body, headers=headers, timeout=model.timeout)
+        for _ in range(MAX_WAITS):
+            if r.status_code != 429 or _wait_time(r) > model.max_wait:
+                break
+            time.sleep(_wait_time(r))
+            r = client.post(url, json=body, headers=headers, timeout=model.timeout)
     except httpx.ConnectError:
         raise ProviderError(f"{model.name}: cannot connect to {model.base_url}") from None
     except httpx.HTTPError as e:

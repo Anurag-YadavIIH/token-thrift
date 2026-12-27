@@ -22,6 +22,7 @@ def main() -> None:
     ap.add_argument("--repo", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=Path("outputs/live"))
     ap.add_argument("--limit", type=float, default=1.0)
+    ap.add_argument("--config", type=Path, default=Path(__file__).parents[1] / "examples" / "thrift.toml")
     ap.add_argument("--count", type=int, default=20)
     args = ap.parse_args()
 
@@ -30,7 +31,7 @@ def main() -> None:
 
     load_env(args.repo / ".env")
     args.out.mkdir(parents=True, exist_ok=True)
-    config = load_config(Path(__file__).parents[1] / "examples" / "thrift.toml")
+    config = load_config(args.config)
     extract = replace(config.routes["extract"], cache=False)
     config = replace(
         config,

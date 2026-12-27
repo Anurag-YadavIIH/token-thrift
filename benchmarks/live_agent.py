@@ -1,4 +1,4 @@
-"""Make real reports with three model setups. THIS COSTS MONEY, at most --limit dollars.
+"""Make real reports with four model setups. THIS COSTS MONEY, at most --limit dollars.
 
 Plan: docs/live_test.md
 
@@ -31,7 +31,12 @@ QUESTIONS = [
     "Does corneal cross-linking slow the progression of keratoconus?",
     "Does early physiotherapy improve recovery after total knee replacement?",
 ]
-SETUPS = {"sol": ("sol", "sol"), "mix": ("luna", "sol"), "luna": ("luna", "luna")}
+SETUPS = {
+    "sol": ("sol", "sol"),
+    "mix": ("luna", "sol"),
+    "luna": ("luna", "luna"),
+    "groq": ("groq-120b", "groq-120b"),
+}
 STEPS = ("question", "extract", "appraise", "compare", "report")
 SECTIONS = ["evidence_summary", "clinical_implications", "limitations", "future_directions"]
 MAX_STUDIES = 5
@@ -150,7 +155,7 @@ def blind(out: Path, count: int) -> None:
         if not all(f.exists() for f in files):
             continue
         rng.shuffle(files)
-        for letter, f in zip("ABC", files, strict=True):
+        for letter, f in zip("ABCD", files, strict=True):
             r = json.loads(f.read_text(encoding="utf-8"))["report"]
             c = r.get("comparison") or {}
             text = [r["markdown"].split("## References")[0], "## Comparison"]
@@ -164,7 +169,9 @@ def blind(out: Path, count: int) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--env", type=Path, required=True, help="the .env file with OPENAI_API_KEY")
+    ap.add_argument(
+        "--env", type=Path, required=True, help="the .env file with OPENAI_API_KEY and GROQ_API_KEY"
+    )
     ap.add_argument("--out", type=Path, default=Path("outputs/live"))
     ap.add_argument("--limit", type=float, default=1.0, help="US dollars for everything in this folder")
     ap.add_argument("--questions", type=int, default=len(QUESTIONS))

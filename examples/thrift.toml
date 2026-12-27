@@ -56,6 +56,7 @@ model = "openai/gpt-oss-120b"
 input = 0.33
 cached = 0.17
 output = 0.71
+max_wait = 120              # the free plan has a limit per minute
 params = { reasoning_effort = "low" }
 
 # Population, intervention, control, outcomes and size from an abstract, for large collections. The local model

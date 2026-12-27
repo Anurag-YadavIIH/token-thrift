@@ -34,3 +34,9 @@ written down here.
 
 **Local model.** `benchmarks/live_extract.py` sends the first 20 validation abstracts through the `extract` route with the real
 model in Ollama. Its answers must equal those saved earlier for the same abstracts. This checks the connection, not quality.
+
+## Addition
+
+Written on 27 December 2026 while the first runs were under way, before any report was read. A fourth setup, `groq`, uses
+gpt-oss-120b on Groq for every step, on the free plan. It gets the same studies and is judged blind with the others. The question
+is whether an OpenAI key is needed at all.

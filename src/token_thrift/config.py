@@ -43,6 +43,7 @@ class Model:
     key_env: str = ""
     max_output: int = 4096
     timeout: float = 120.0
+    max_wait: float = 0.0  # wait up to this many seconds when the provider says that a rate limit was reached
     unload_every: int = 0  # Ollama only: free the memory after this many answers; 0 is never
     params: dict[str, Any] = field(default_factory=dict)
     tool_params: dict[str, Any] = field(default_factory=dict)  # added when the request has tools

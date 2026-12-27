@@ -198,6 +198,26 @@ def test_a_request_with_tools_skips_the_local_model_and_the_call_is_checked(tmp_
     assert r.model == "small" and r.ok and r.message == message
 
 
+@pytest.mark.parametrize("max_wait, tries", [(60, 2), (10, 1)])
+def test_a_short_rate_limit_is_waited_out(tmp_path, monkeypatch, max_wait, tries):
+    waits, sent = [], []
+    monkeypatch.setattr("token_thrift.providers.time.sleep", waits.append)
+    data = settings(tmp_path, steps=["small"])
+    data["models"]["small"]["max_wait"] = max_wait
+
+    def reply(request):
+        sent.append(request)
+        return httpx.Response(429, headers={"retry-after": "30"}) if len(sent) == 1 else Fake()(request)
+
+    thrift = Thrift(parse_config(data), httpx.Client(transport=httpx.MockTransport(reply)))
+    if tries == 2:
+        assert thrift.ask("t", user()).ok
+    else:
+        with pytest.raises(NoAnswer, match="429"):
+            thrift.ask("t", user())
+    assert len(sent) == tries and waits == [31.0] * (tries - 1)
+
+
 def test_settings_for_requests_with_tools(tmp_path):
     data = settings(tmp_path, steps=["small"])
     data["models"]["small"] |= {"params": {"effort": "low"}, "tool_params": {"effort": "none"}}
@@ -392,9 +412,11 @@ def test_mistakes_in_the_configuration_are_named(tmp_path, path, value, message)
         parse_config(data)
 
 
-def test_the_example_is_valid():
-    config = load_config(Path(__file__).parents[1] / "examples" / "thrift.toml")
-    assert config.routes["extract"].steps == ("pico-local", "luna")
+def test_the_examples_are_valid():
+    folder = Path(__file__).parents[1] / "examples"
+    assert load_config(folder / "thrift.toml").routes["extract"].steps == ("pico-local", "luna")
+    groq = load_config(folder / "thrift-groq.toml")
+    assert {m.key_env for m in groq.models.values()} == {"", "GROQ_API_KEY"}
 
 
 def test_env_file_does_not_replace_a_set_value(tmp_path, monkeypatch):
