@@ -1,7 +1,6 @@
 # Results
 
-Measured on 27 December 2026. No model was called for this page, so nothing here says how good an answer is, except in
-the second section.
+Measured on 27 December 2026. Sections 1 and 3 are price calculations and say nothing about how good an answer is.
 
 ## 1. What 100 reports of the Medical Research Agent would cost
 
@@ -42,7 +41,23 @@ The fine-tuned Qwen3-1.7B, 4-bit, on the 464 validation abstracts of
 
 The checks are plain text rules. They find most of the missed control groups, but the other fields are hardly better among the
 kept answers, so they are no general measure of quality. The rule for control groups was written with this known weakness of
-the model in mind, and it was not tested on other data. How well the next model does on the 92 abstracts is not known yet.
+the model in mind, and it was not tested on other data.
+
+**With gpt-6-luna as the next model.** Its saved answers for the same abstracts were put in place of the 92 that failed.
+
+| 464 validation abstracts | Local model alone | gpt-6-luna alone | Local, then gpt-6-luna |
+| --- | --- | --- | --- |
+| Paid calls | 0 | 464 | 92 |
+| Mean field F1 | 0.608 | 0.562 | **0.612** |
+| Control group missed | 40 of 130 | 12 of 130 | 19 of 130 |
+| Control group named where there is none | 60 of 334 | 118 of 334 | 90 of 334 |
+| Sample size correct | 96.6% | 84.0% | 92.4% |
+
+- Against gpt-6-luna alone the route scores higher (+0.050, 95% interval 0.033 to 0.066) with 80% fewer paid calls.
+- Against the local model alone there is no clear gain (+0.004, interval -0.018 to 0.029). It misses half as many control groups,
+  but names more that are not there and gets fewer sample sizes right.
+- gpt-6-luna was given three examples in its prompt, and the local model none. In the route it would get the prompt without
+  examples, so it may do worse than here.
 
 ## 3. What 10,000 abstracts would cost
 
@@ -53,6 +68,9 @@ Only the facts the local model was trained for, with its average of 625 input an
 | gpt-6.2-sol | $32.80 |
 | gpt-6-luna | $1.64 |
 | Local model, then gpt-6-luna for the 20% that fail a check | $0.33 |
+
+gpt-6-luna also charges for hidden reasoning. In the comparison above that was 218 tokens per abstract on average, which adds
+about $1.09 per 10,000 paid calls.
 
 The local model needs about 5 seconds per abstract on a GTX 1050, so 10,000 take about 14 hours.
 
