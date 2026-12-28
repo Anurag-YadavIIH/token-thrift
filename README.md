@@ -75,6 +75,8 @@ four questions. The OpenAI setups had 0 to 1 in the same four. The free plan als
 ## Limits
 
 - The live test is small: five questions, 19 usable reports, one reader, and that reader was an AI model.
+- Even a report that passes every check can be wrong. The checks find blank, cut-off or unsupported fields, not every false
+  statement.
 - The local model is not fully repeatable. After Ollama changed its graphics mode, half of its answers differed from earlier ones.
 - Whether the cheaper model is good enough for a task has to be measured for that task.
 - No streaming, because an answer is checked before it is returned.

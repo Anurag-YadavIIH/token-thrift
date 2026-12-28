@@ -30,6 +30,10 @@ it is not shown that `mix` is worth three times the price of `luna`. `groq` was 
 not fully blind. For the first two questions the studies found hardly address the question. The fifth `groq` report is
 missing because the free plan allows 100 requests a day and one report needs 13. No report was repeated for its quality.
 
+**A later report shows what this test can miss.** The first report made with the agent connected to this tool (vitamin C and
+colds, only gpt-6-luna, $0.0034) said that a review found no benefit from vitamin C. That review was about other vitamins and zinc. A cheap
+report still has to be checked against its sources.
+
 **Local model.** Of the first 20 validation abstracts, 16 stayed with the local model and 4 went on to gpt-oss-120b, where only 1 of the
 4 answers passed the checks. The plan asked for the same local answers as before, and that failed: 8 of 16 were the same. Ollama had switched
 to another graphics mode (Vulkan). In the earlier mode (CUDA), 19 of 20 were the same.

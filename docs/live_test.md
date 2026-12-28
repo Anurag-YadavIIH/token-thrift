@@ -40,3 +40,10 @@ model in Ollama. Its answers must equal those saved earlier for the same abstrac
 Written on 27 December 2026 while the first runs were under way, before any report was read. A fourth setup, `groq`, uses
 gpt-oss-120b on Groq for every step, on the free plan. It gets the same studies and is judged blind with the others. The question
 is whether an OpenAI key is needed at all.
+
+## Technical fault
+
+Groq's free plan allows 100 requests a day. The limit ended the `groq` run during questions 4 and 5. Both were repeated on 28 December, as
+the plan allows. Question 4 finished, and question 5 hit the limit again, so its `groq` report is not in the comparison.
+
+The results are in [results.md](results.md).
