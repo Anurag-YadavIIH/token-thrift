@@ -3,10 +3,10 @@
 Send each LLM task to the cheapest model that can do it, check the answer, and only pay for a stronger model when the
 check fails. Every token and cent is written to a local ledger, with a hard spending limit.
 
-In a cost replay of my [Medical Research Agent](https://github.com/Anurag-YadavIIH/medical-research-agent), 100 reports
-cost **$1.30 instead of $4.81 (73% less)**, with the text people read still written by the strongest model of the setup. The
-token counts are estimated from one real run and the prices are the providers' list prices. It is a price
-calculation, not a quality test. [All numbers and limits](docs/results.md)
+I tested it with real reports of my [Medical Research Agent](https://github.com/Anurag-YadavIIH/medical-research-agent). Using
+a cheap model for the small steps and a strong one only for the final text cut the cost of a report from 5.7 cents to 1.0 cent,
+**82% less**, and a blind reading of five questions found no clear loss of quality. The reader was an AI model, so
+this is a first indication and no clinical review. [All numbers and limits](docs/results.md)
 
 ## How it works
 
@@ -61,17 +61,21 @@ In Python the keys come from the environment. `token_thrift.config.load_env()` r
 ## What I learned
 
 **The free model is not always the cheapest choice.** My fine-tuned local model costs nothing per call, but it does not
-write a summary of the findings. In the agent, the later steps then have to read the whole abstracts, and 100 reports cost
-$1.53 instead of $1.30. For pulling facts out of a large collection it is the other way round: about $0.33 for 10,000
+write a summary of the findings. In the agent, the later steps then have to read the whole abstracts, and by my estimate 100 reports
+cost $1.53 instead of $1.30. For pulling facts out of a large collection it is the other way round: about $0.33 for 10,000
 abstracts, against $1.64 with the cheapest hosted model.
 
 **Simple rules find weak answers.** On 464 validation abstracts, the checks keep 80% of the local model's answers and pass
 on the rest. That 20% contains 25 of its 40 missed control groups.
 
+**A free plan can be the expensive choice.** Reports made only with gpt-oss-120b on Groq's free plan had 29 unsupported statements in
+four questions. The OpenAI setups had 0 to 1 in the same four. The free plan also ends after 100 requests a day, about 7 reports.
+
 ## Limits
 
-- It has been tested with simulated providers. It has not run against a paid API yet.
-- The savings are prices only. Whether the cheaper model is good enough for a task has to be measured for that task.
+- The live test is small: five questions, 19 usable reports, one reader, and that reader was an AI model.
+- The local model is not fully repeatable. After Ollama changed its graphics mode, half of its answers differed from earlier ones.
+- Whether the cheaper model is good enough for a task has to be measured for that task.
 - No streaming, because an answer is checked before it is returned.
 - Savings are compared with an estimate, explained under each report. Prices in the example change, so check them.
 

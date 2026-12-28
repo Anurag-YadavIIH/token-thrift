@@ -1,8 +1,42 @@
 # Results
 
-Measured on 27 December 2026. Sections 1 and 3 are price calculations and say nothing about how good an answer is.
+Measured on 27 and 28 December 2026. Section 0 uses real reports. Sections 1 and 3 are price calculations and say nothing about how
+good an answer is.
 
-## 1. What 100 reports of the Medical Research Agent would cost
+## 0. Real reports
+
+Five questions, five studies each, the same studies for every setup. The plan was written first: [live_test.md](live_test.md). Costs
+are the tokens reported by the provider at list price, with hidden reasoning. The OpenAI reports cost $0.35 in total.
+
+| Setup | Cost per report | Compared with `sol` | Unsupported statements | Main results missing | Errors in extracted data |
+| --- | --- | --- | --- | --- | --- |
+| `sol`: gpt-6.2-sol for everything | $0.0573 | | 0 | 3 | 3 |
+| **`mix`: gpt-6-luna, final report by gpt-6.2-sol** | **$0.0101** | **82% less** | 2 | 2 | 2 |
+| `luna`: gpt-6-luna for everything | $0.0031 | 95% less | 3 | 5 | 0 |
+| `groq`: gpt-oss-120b for everything, 4 questions only | $0.0075, free on the free plan | 87% less | 29 | 3 | 9 |
+
+| Question | Best | Worst |
+| --- | --- | --- |
+| Metformin and cardiovascular events | `sol` | `groq` |
+| Cognitive behavioural therapy for insomnia | `mix` | `groq` |
+| Probiotics and diarrhoea in children | `sol` | `groq` |
+| Cross-linking for keratoconus | `luna` | `groq` |
+| Physiotherapy after knee replacement, without `groq` | `mix` | `luna` |
+
+**What this shows.** The three OpenAI setups are close, and five questions cannot rank them. The edge of `mix` over `luna` is small, so
+it is not shown that `mix` is worth three times the price of `luna`. `groq` was worst in all four questions it finished, by a wide margin.
+
+**Limits.** The reader was an AI model (Claude), not a clinician. The style of the `groq` reports was recognisable, so the reading was
+not fully blind. For the first two questions the studies found hardly address the question. The fifth `groq` report is
+missing because the free plan allows 100 requests a day and one report needs 13. No report was repeated for its quality.
+
+**Local model.** Of the first 20 validation abstracts, 16 stayed with the local model and 4 went on to gpt-oss-120b, where only 1 of the
+4 answers passed the checks. The plan asked for the same local answers as before, and that failed: 8 of 16 were the same. Ollama had switched
+to another graphics mode (Vulkan). In the earlier mode (CUDA), 19 of 20 were the same.
+
+## 1. The estimate made before the live test
+
+Kept for comparison. The real saving of the mix was 82%, and it was estimated at 73%.
 
 | Setup | 100 reports | Compared with the first row |
 | --- | --- | --- |
