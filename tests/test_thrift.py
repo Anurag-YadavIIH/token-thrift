@@ -262,7 +262,9 @@ def test_any_change_asks_again(tmp_path, change):
     assert r.source == "model"
 
 
-def test_old_answers_expire_and_can_be_deleted(tmp_path):
+def test_old_answers_expire_and_can_be_deleted(tmp_path, monkeypatch):
+    # Windows clocks move in steps, so two calls can get the same time.
+    monkeypatch.setattr("token_thrift.ledger.time.time", lambda: 1_800_000_000.0)
     fake = Fake()
     thrift = make(settings(tmp_path, cache=True, cache_days=0), fake)
     thrift.ask("t", user())

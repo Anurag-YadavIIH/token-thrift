@@ -120,7 +120,7 @@ class Ledger:
     def saved_answer(self, key: str, days: float) -> dict[str, Any] | None:
         with self._db() as db:
             row = db.execute(
-                "SELECT value FROM answers WHERE key=? AND at >= ?", (key, time.time() - days * 86400)
+                "SELECT value FROM answers WHERE key=? AND at > ?", (key, time.time() - days * 86400)
             ).fetchone()
         return json.loads(row["value"]) if row else None
 
