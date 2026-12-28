@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -425,8 +426,6 @@ def test_env_file_does_not_replace_a_set_value(tmp_path, monkeypatch):
     monkeypatch.delenv("NEW")
     (tmp_path / ".env").write_text("OLD=x\nNEW='y'\n# C=1\nEMPTY=\n", encoding="utf-8")
     load_env(tmp_path / ".env")
-    import os
-
     assert (os.environ["OLD"], os.environ["NEW"], "EMPTY" in os.environ) == ("kept", "y", False)
 
 
@@ -473,11 +472,15 @@ def test_reports_show_the_numbers_and_escape_names(tmp_path):
     assert "&lt;b&gt;" in as_html(s) and "<b>" not in as_html(s)
 
 
-def test_command_line(tmp_path, capsys):
+def test_command_line(tmp_path, capsys, monkeypatch):
     text = (Path(__file__).parents[1] / "examples" / "thrift.toml").read_text(encoding="utf-8")
     path = tmp_path / "thrift.toml"
     path.write_text(text, encoding="utf-8")
     assert main(["--config", str(path), "check"]) == 0
     assert "extract: pico-local then luna" in capsys.readouterr().out
     assert main(["--config", str(path), "report"]) == 0
+    monkeypatch.delenv("FROM_FILE", raising=False)
+    (tmp_path / "keys").write_text("FROM_FILE=1", encoding="utf-8")
+    assert main(["--config", str(path), "--env", str(tmp_path / "keys"), "check"]) == 0
+    assert os.environ.pop("FROM_FILE") == "1"
     assert main(["--config", str(tmp_path / "none.toml"), "check"]) == 2

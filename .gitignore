@@ -8,3 +8,4 @@ dist/
 thrift.db*
 thrift-report.html
 outputs/
+serve.bat

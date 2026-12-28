@@ -54,7 +54,8 @@ print(r.text, r.model, r.cost, r.ok)  # r.ok is False if no model passed the che
 In Python the keys come from the environment. `token_thrift.config.load_env()` reads a `.env` file.
 
 **In an app you already have**, without changing its prompts: run `thrift serve`, set the app's OpenAI base URL to
-`http://127.0.0.1:8484/v1`, and use a route name such as `small` as the model name.
+`http://127.0.0.1:8484/v1`, and use a route name such as `small` as the model name. My Medical Research Agent runs this way,
+with gpt-6-luna first and Groq as the backup.
 
 **See what it saved:** `thrift report`, or `thrift report --html report.html`.
 

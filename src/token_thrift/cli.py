@@ -17,6 +17,9 @@ from token_thrift.server import make_server
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="thrift", description="Cheapest model first, checked answers.")
     ap.add_argument("--config", default="thrift.toml")
+    ap.add_argument(
+        "--env", type=Path, help="the file with your keys; default: .env next to the configuration"
+    )
     sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="read the configuration and show the routes; calls no model")
     serve = sub.add_parser("serve", help="start the local OpenAI-style address")
@@ -36,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ConfigError, ValueError) as e:
         print(f"{args.config}: {e}", file=sys.stderr)
         return 2
-    load_env(Path(args.config).resolve().parent / ".env")
+    load_env(args.env or Path(args.config).resolve().parent / ".env")
 
     if args.command == "check":
         for r in config.routes.values():
