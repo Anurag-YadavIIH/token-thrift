@@ -1,0 +1,17 @@
+{
+  "about": "The numbers of docs/results.md that the README charts use.",
+  "live_test": {
+    "sol": {"cost_per_report": 0.0573, "unsupported_statements": 0, "questions": 5},
+    "mix": {"cost_per_report": 0.0101, "unsupported_statements": 2, "questions": 5},
+    "luna": {"cost_per_report": 0.0031, "unsupported_statements": 3, "questions": 5},
+    "groq": {"cost_per_report": 0.0075, "unsupported_statements": 29, "questions": 4}
+  },
+  "checks": {
+    "kept": {"abstracts": 372, "control_groups": 101, "missed": 15},
+    "passed_on": {"abstracts": 92, "control_groups": 29, "missed": 25}
+  },
+  "estimates": {
+    "100_reports": {"without_local": 1.30, "with_local": 1.53},
+    "10000_abstracts": {"without_local": 1.64, "with_local": 0.33}
+  }
+}

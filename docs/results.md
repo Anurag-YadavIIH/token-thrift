@@ -51,8 +51,8 @@ Kept for comparison. The real saving of the mix was 82%, and it was estimated at
 | gpt-oss-120b on Groq for everything, paid plan | $0.49 | 90% less |
 | gpt-6-luna for everything | $0.24 | 95% less |
 
-The last two rows are cheaper than the mix. The mix is only worth its price if gpt-6.2-sol writes better reports, and that
-has not been measured.
+The last two rows are cheaper than the mix. The mix is only worth its price if gpt-6.2-sol writes better reports. Five questions
+(section 0) were too few to show that.
 
 **Why the free local model makes the agent dearer.** It returns the population, treatment, control, outcomes and
 size, but no main findings. The agent then puts the whole abstract into the comparison and report steps, and their input grows from

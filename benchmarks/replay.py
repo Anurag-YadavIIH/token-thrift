@@ -1,6 +1,7 @@
 """What would 100 reports cost with different model mixes? Calls no model and costs nothing.
 
     python benchmarks/replay.py
+    python benchmarks/replay.py --html replay.html      # also the spending page of the mix
 
 The requests go through the real router, budget and ledger. Only the network is replaced: it returns the
 token counts of workload.json. So the prices are exact for these counts, and say nothing about quality.
@@ -8,6 +9,7 @@ token counts of workload.json. So the prices are exact for these counts, and say
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import tempfile
@@ -18,6 +20,7 @@ import httpx
 
 from token_thrift import Config, Thrift, load_config
 from token_thrift.config import Route
+from token_thrift.report import as_html
 
 HERE = Path(__file__).parent
 REPORTS = 100
@@ -46,7 +49,13 @@ def network(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={"choices": [choice], "usage": usage})
 
 
-def run(config: Config, steps: dict[str, tuple[str, ...]], work: dict, asked_again: float = 0.0) -> float:
+def run(
+    config: Config,
+    steps: dict[str, tuple[str, ...]],
+    work: dict,
+    asked_again: float = 0.0,
+    html: Path | None = None,
+) -> float:
     """Dollars for all reports. `asked_again` is the share of reports that repeat an earlier question."""
     routes = {t: Route(t, s, checks=({"type": "json"},), cache=True) for t, s in steps.items()}
     with tempfile.TemporaryDirectory() as folder:
@@ -65,12 +74,17 @@ def run(config: Config, steps: dict[str, tuple[str, ...]], work: dict, asked_aga
                         "hard": int((number + 1) * PASSED_ON) > int(number * PASSED_ON),
                     }
                     thrift.ask(task, [{"role": "user", "content": json.dumps(job)}])
-        cost = thrift.ledger.summary()["cost"]
+        summary = thrift.ledger.summary()
         thrift.close()
-        return cost
+        if html:
+            html.write_text(as_html(summary), encoding="utf-8")
+        return summary["cost"]
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Price model mixes without calling a model.")
+    ap.add_argument("--html", type=Path, help="write the spending page of the mix with repeated questions")
+    args = ap.parse_args()
     os.environ.update(OPENAI_API_KEY="none", GROQ_API_KEY="none")  # nothing leaves the computer
     config = load_config(HERE.parent / "examples" / "thrift.toml")
     work = json.loads((HERE / "workload.json").read_text(encoding="utf-8"))
@@ -85,7 +99,7 @@ def main() -> None:
         ("groq-120b for everything, paid plan", run(config, everywhere["groq-120b"], hosted)),
         ("luna for everything", run(config, everywhere["luna"], hosted)),
         ("mix: luna, and sol for the report", run(config, mix, hosted)),
-        ("mix, and 1 in 5 questions asked again", run(config, mix, hosted, asked_again=0.2)),
+        ("mix, and 1 in 5 questions asked again", run(config, mix, hosted, 0.2, args.html)),
         ("mix, with the local model for extraction", run(config, with_local, local)),
     ]
     print(f"{REPORTS} reports")
